@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Prices · BMW M3 Touring exhaust shortlist</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  main { padding-top: 36px; }
+  .title { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-bottom: 22px; }
+  .title h1 { font: 800 clamp(44px, 6vw, 104px)/.86 Archivo, sans-serif; font-stretch: 125%; letter-spacing: -.03em; }
+  .title p { color: #555; text-align: right; }
+
+  /* one grid row per exhaust: N° · play · brand · price · shop */
+  .t { --cols: 56px 168px minmax(0, 1fr) auto 112px; }
+  .tr { display: grid; grid-template-columns: var(--cols); align-items: center; column-gap: 24px; border-top: 1px solid var(--line); min-height: 76px; }
+  .thead { min-height: 0; border-top: 1px solid var(--ink); }
+  .thead > * { padding: 12px 0; color: var(--grey); }
+  .tbody .tr:last-child { border-bottom: 1px solid var(--ink); }
+  .num { font-variant-numeric: tabular-nums; color: var(--grey); }
+  .snd { justify-self: start; }
+  .brand { font: 800 clamp(18px, 1.7vw, 28px)/1 Archivo, sans-serif; font-stretch: 125%; letter-spacing: -.02em; text-decoration: none; justify-self: start; position: relative; }
+  .brand::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease-expo); }
+  .pr { text-align: right; }
+  .pr b { font: 700 22px/1.1 Archivo, sans-serif; font-stretch: 110%; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pr small { display: block; margin-top: 4px; color: #777; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .go { justify-self: end; }
+  .go .btn { padding: 10px 14px; }
+
+  /* sort buttons in the header: Brand = A–Z, Price = cheapest / most expensive first */
+  .sort { display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; padding: 12px 0; cursor: pointer; color: var(--grey); justify-self: start; }
+  .sort[aria-pressed="true"] { color: var(--ink); }
+  .sort.by-price { justify-self: end; }
+  .sort .tri { display: grid; gap: 3px; }
+  .sort .tri i { width: 0; height: 0; border: 4.5px solid transparent; transition: border-color .2s; }
+  .sort .tri .up { border-bottom: 6px solid #c8c8c8; border-top-width: 0; }
+  .sort .tri .dn { border-top: 6px solid #c8c8c8; border-bottom-width: 0; }
+  .sort[data-dir="asc"] .up { border-bottom-color: var(--red); }
+  .sort[data-dir="desc"] .dn { border-top-color: var(--red); }
+  .sort .az { font: 600 10px/1 Inter, sans-serif; letter-spacing: .04em; color: #c8c8c8; transition: color .2s; }
+  .sort[aria-pressed="true"] .az { color: var(--red); }
+
+  footer.note { border-top: 0; padding: 18px 0 4px; color: #777; font-size: 13px; }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .brand:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+    .sort:hover { color: var(--ink); }
+  }
+  ::view-transition-group(*) { animation-duration: .55s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+
+  /* phone: N° · play · brand with the price under it · shop; the sort buttons become a small toolbar */
+  @media (max-width: 760px) {
+    main { padding-top: 22px; }
+    .title { flex-direction: column; align-items: start; gap: 10px; }
+    .title p { text-align: left; font-size: 13px; }
+    .t { --cols: 22px auto minmax(0, 1fr) 44px; }
+    .tr { column-gap: 12px; min-height: 72px; padding: 10px 0; }
+    .thead { display: flex; gap: 28px; min-height: 0; padding: 0; }
+    .thead .num, .thead .h-snd, .thead .h-shop { display: none; }
+    .tbody .tr { grid-template-areas: "num snd brand go" "num snd pr go"; row-gap: 5px; }
+    .tbody .num { grid-area: num; } .snd { grid-area: snd; } .pr { grid-area: pr; text-align: left; } .go { grid-area: go; }
+    .brand { grid-area: brand; font-size: 17px; align-self: end; }
+    .pr { align-self: start; }
+    .pr b { font-size: 15px; }
+    .pr small { margin-top: 3px; font-size: 11px; }
+    .snd .hear { padding: 11px 11px 11px 12px; gap: 8px; }
+    .snd .hear .hl { display: none; }
+    .go .btn { padding: 9px 0; width: 44px; text-align: center; }
+    .go .btn .txt { display: none; }
+    footer.note { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <nav class="nav lbl" aria-label="Pages"><a href="index.html">Shortlist</a><a href="prices.html" aria-current="page">Prices</a><a href="sound.html">Sound test</a></nav>
+    <span class="lbl model">BMW M3 Touring</span>
+    <span class="lbl meta" id="count"></span>
+  </header>
+  <main>
+    <div class="title">
+      <h1>PRICES</h1>
+      <p>Tap <b>Price</b> to sort cheapest first, again for the most expensive first. <b>Brand</b> goes back to A–Z.</p>
+    </div>
+    <div class="t" role="table" aria-label="Exhaust prices">
+      <div class="tr thead" role="row">
+        <span class="num lbl" role="columnheader">N°</span>
+        <span class="lbl h-snd" role="columnheader">Sound</span>
+        <button class="sort by-brand lbl" role="columnheader" aria-pressed="true">Brand <span class="az" aria-hidden="true">A–Z</span></button>
+        <button class="sort by-price lbl" role="columnheader" aria-pressed="false" data-dir="none">Price <span class="tri" aria-hidden="true"><i class="up"></i><i class="dn"></i></span></button>
+        <span class="lbl h-shop" role="columnheader"><span hidden>Shop</span></span>
+      </div>
+      <div class="tbody" id="rows" role="rowgroup"></div>
+    </div>
+  </main>
+  <footer class="note">Prices as listed in each shop, December 2026. Tap a brand to see it in the shortlist.</footer>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/peaks.js"></script>
+<script src="assets/site.js"></script>
+<script>
+{
+  const { pad, fmt, roll } = SITE;
+  const rows = document.getElementById('rows');
+  const byBrand = document.querySelector('.sort.by-brand'), byPrice = document.querySelector('.sort.by-price');
+  document.getElementById('count').textContent = `${pad(EXHAUSTS.length)} exhausts`;
+
+  function row(x, n) {
+    const extra = x.option ? `<small>${fmt(x.option.price)} ${x.option.label.toLowerCase()}</small>` : '';
+    return `<div class="tr" role="row" style="view-transition-name: row-${x.id}">
+      <span class="num lbl" role="cell">${pad(n)}</span>
+      <span class="snd" role="cell">${SITE.hearButton(x, 'Play')}</span>
+      <a class="brand" role="cell" href="index.html#${x.id}">${x.brand}</a>
+      <span class="pr" role="cell"><b>${fmt(x.price)}</b>${extra}</span>
+      <span class="go" role="cell"><a class="btn" href="${x.shop}" target="_blank" rel="noopener" aria-label="Open ${x.brand} shop">${roll('<span class="txt">Shop </span>↗')}</a></span>
+    </div>`;
+  }
+
+  // order: 'az' = alphabetical (as everywhere on the site), 'asc' = cheapest first, 'desc' = most expensive first
+  let order = 'az';
+  function render(animate) {
+    const list = EXHAUSTS.map((x, k) => ({ x, n: k + 1 }));
+    if (order === 'asc') list.sort((a, b) => a.x.price - b.x.price || a.n - b.n);
+    if (order === 'desc') list.sort((a, b) => b.x.price - a.x.price || a.n - b.n);
+    const paint = () => {
+      rows.innerHTML = list.map(({ x, n }) => row(x, n)).join('');
+      byPrice.dataset.dir = order === 'az' ? 'none' : order;
+      byPrice.setAttribute('aria-pressed', order !== 'az');
+      byPrice.setAttribute('aria-sort', order === 'asc' ? 'ascending' : order === 'desc' ? 'descending' : 'none');
+      byBrand.setAttribute('aria-pressed', order === 'az');
+      byBrand.setAttribute('aria-sort', order === 'az' ? 'ascending' : 'none');
+      SITE.player.sync();                       // a clip that is playing keeps its Pause state after re-sorting
+    };
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (animate && document.startViewTransition && !calm) document.startViewTransition(paint).ready.catch(() => {}); else paint();
+  }
+
+  byPrice.addEventListener('click', () => { order = order === 'asc' ? 'desc' : 'asc'; render(true); });
+  byBrand.addEventListener('click', () => { if (order !== 'az') { order = 'az'; render(true); } });
+  render(false);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Exhaust shortlist · BMW M3 Touring</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  main { min-height: 0; }
+
+  /* brand across the full width, then info left and photo right */
+  .slide { height: 100%; display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 64px; padding-top: 36px; }
+  .slide > .bn { grid-column: 1 / -1; }
+  .info { display: flex; flex-direction: column; padding-top: 28px; }
+  /* the picture is sized from the space that is really left, so it can never push into the footer */
+  .media { position: relative; min-height: 0; }
+  .media > * { position: absolute; left: 50%; top: calc(50% + 10px); translate: -50% -50%; display: block; }
+  .media img.cut { width: 100%; height: calc(100% - 36px); object-fit: contain; }
+  .media img.photo { height: min(calc(100% - 36px), 56dvh); width: auto; max-width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .ph { height: min(calc(100% - 36px), 52dvh); aspect-ratio: 4 / 3; max-width: 100%; display: grid; place-items: center; text-align: center; color: #b5b5b5; border: 1px solid #eee; }
+  .ph b { font: 800 clamp(28px, 4vw, 56px)/1 Archivo, sans-serif; font-stretch: 125%; letter-spacing: -.03em; color: #e9e9e9; }
+  .ph span { display: block; margin-top: 10px; }
+
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding: 11px 0; }
+  .pl { display: flex; align-items: center; gap: 14px; }
+  .price { font: 700 26px/1.1 Archivo, sans-serif; font-stretch: 110%; font-variant-numeric: tabular-nums; overflow: hidden; height: 1.1em; white-space: nowrap; }
+  .price > span { display: grid; transition: translate .55s var(--ease-expo); }
+  .price.alt > span { translate: 0 -50%; }
+
+  /* add-on toggle (e.g. GRAIL downpipe): never taller than the text beside it */
+  .opt { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 2px 8px; background: none; border: 1px solid var(--ink); cursor: pointer; font-size: 10px; line-height: 15px; transition: background .25s, color .25s; }
+  .opt .box { width: 9px; height: 9px; border: 1px solid currentColor; display: grid; place-items: center; }
+  .opt .box::after { content: ""; width: 5px; height: 5px; background: var(--red); scale: 0; transition: scale .35s var(--ease-back); }
+  .opt[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .opt[aria-pressed="true"] .box::after { scale: 1; }
+
+  .btns { display: flex; gap: 8px; margin-top: 16px; }
+
+  /* video: sharp full-size YouTube still until tapped, then the real player */
+  .vid { margin-top: 24px; width: min(100%, max(300px, calc((100dvh - 390px - var(--bn)) * 16 / 9))); }
+  .frame { position: relative; aspect-ratio: 16 / 9; background: var(--ink); overflow: hidden; }
+  .frame iframe, .frame .poster { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .poster { padding: 0; cursor: pointer; background: var(--ink); }
+  .poster img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale .6s var(--ease-expo); }
+  .poster .pbtn { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 60px; height: 60px; display: grid; place-items: center; background: rgba(13, 13, 13, .82); color: #fff; transition: background .25s; }
+  .poster .pbtn svg { width: 20px; height: 20px; translate: 2px 0; fill: currentColor; }
+  .cap { display: flex; justify-content: space-between; margin-top: 8px; color: #555; }
+  .cap a { text-decoration: none; border-bottom: 1px solid currentColor; }
+
+  /* switching: small move, strong curve, from the side you're going to */
+  .slide > *, .slide .info > * { animation: rise .7s var(--ease-expo) both; }
+  .slide .row { animation-delay: 50ms; } .slide .btns { animation-delay: 100ms; } .slide .vid { animation-delay: 150ms; }
+  .slide .media { animation-name: slide-in; animation-duration: .9s; }
+  @keyframes rise { from { opacity: 0; translate: 0 16px; } }
+  @keyframes slide-in { from { opacity: 0; translate: var(--from, 28px) 0; } }
+  main[data-dir="prev"] { --from: -28px; }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .poster:is(:hover, :focus-visible) img { scale: 1.02; }
+    .poster:is(:hover, :focus-visible) .pbtn { background: var(--red); }
+    .opt:not([aria-pressed="true"]):is(:hover, :focus-visible) { background: #f2f2f2; }
+  }
+
+  /* ---------- phone: brand, photo, price, buttons, video; swipe or PREV/NEXT ---------- */
+  @media (max-width: 700px) {
+    main { overflow-y: auto; touch-action: pan-y; scrollbar-width: none; }
+    .slide { display: flex; flex-direction: column; height: auto; min-height: 100%; padding: 14px 0 12px; }
+    .media { order: 2; padding: 12px 0 14px; display: grid; place-items: center; }
+    .media > * { position: static; translate: none; }
+    .media img.cut, .media img.photo, .ph { height: 24dvh; width: auto; max-width: 100%; }
+    .media img.cut { width: 100%; }
+    .info { order: 3; padding-top: 0; }
+    .btns .btn { flex: 1; justify-content: center; text-align: center; padding: 13px 10px; }
+    .vid { width: 100%; margin-top: 14px; }
+    .slide.drag { animation: none; }
+    .slide.back { transition: translate .45s var(--ease-expo), opacity .45s var(--ease-expo); }
+  }
+</style>
+</head>
+<body>
+<div class="app fit">
+  <header class="top">
+    <nav class="nav lbl" aria-label="Pages"><a href="index.html" aria-current="page">Shortlist</a><a href="prices.html">Prices</a><a href="sound.html">Sound test</a></nav>
+    <span class="lbl model">BMW M3 Touring</span>
+    <span class="lbl meta" id="count"></span>
+  </header>
+  <main id="stage"></main>
+  <footer class="pager">
+    <button class="tnav prev" aria-label="Previous exhaust (left arrow key)">
+      <span>PREV</span>
+      <span class="keys" aria-hidden="true"><i class="u"></i><i class="l hot"></i><i class="d"></i><i class="r"></i></span>
+    </button>
+    <div class="seg" id="seg" aria-hidden="true"></div>
+    <button class="tnav next" aria-label="Next exhaust (right arrow key)">
+      <span class="keys" aria-hidden="true"><i class="u"></i><i class="l"></i><i class="d"></i><i class="r hot"></i></span>
+      <span>NEXT</span>
+    </button>
+  </footer>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/peaks.js"></script>
+<script src="assets/site.js"></script>
+<script>
+{
+  const { pad, fmt, mmss, roll } = SITE;
+  const X = EXHAUSTS;
+  const stage = document.getElementById('stage');
+  const seg = document.getElementById('seg');
+  const count = document.getElementById('count');
+  const prevBtn = document.querySelector('.tnav.prev'), nextBtn = document.querySelector('.tnav.next');
+  let i = 0;
+
+  seg.innerHTML = X.map(() => '<i></i>').join('');
+  // headline: same size for every brand, and the longest one fits the left column (price / video width)
+  SITE.fitBrand(() => stage.querySelector('.info'), 132);
+
+  function media(x) {
+    if (!x.img) return `<div class="ph"><div><b>${x.brand}</b><span class="lbl">Photo to come</span></div></div>`;
+    return `<img class="${x.imgKind}" src="${x.img}" alt="${x.brand} exhaust system">`;
+  }
+
+  function slide(x) {
+    const opt = x.option ? `<button class="opt lbl" aria-pressed="false"><span class="box"></span>${x.option.label}</button>` : '';
+    const price = x.option
+      ? `<span class="price"><span><span>${fmt(x.price)}</span><span>${fmt(x.option.price)}</span></span></span>`
+      : `<span class="price"><span><span>${fmt(x.price)}</span></span></span>`;
+    return `<section class="slide" aria-label="${x.brand}">
+      <h1 class="bn">${x.brand}</h1>
+      <div class="info">
+        <div class="row"><span class="pl"><span class="lbl">Price</span>${opt}</span>${price}</div>
+        <div class="btns">
+          ${SITE.hearButton(x)}
+          <a class="btn" href="${x.shop}" target="_blank" rel="noopener">${roll('Shop ↗')}</a>
+        </div>
+        <div class="vid"><div class="frame">
+            <button class="poster" aria-label="Play ${x.brand} video">
+              <img src="https://i.ytimg.com/vi/${x.video}/maxresdefault.jpg" alt="" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${x.video}/hqdefault.jpg'">
+              <span class="pbtn"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span>
+            </button></div>
+          <div class="cap"><span class="lbl">Video · from ${mmss(x.start)}</span><a class="lbl" href="https://youtu.be/${x.video}?t=${x.start}" target="_blank" rel="noopener">YouTube ↗</a></div>
+        </div>
+      </div>
+      <div class="media">${media(x)}</div>
+    </section>`;
+  }
+
+  // ---- sound clip: the shared player in site.js (audio only, loaded on first tap) ----
+  const stopAudio = () => SITE.player.stop();
+
+  function playVideo() {
+    stopAudio();
+    const x = X[i];
+    stage.querySelector('.frame').innerHTML =
+      `<iframe src="https://www.youtube-nocookie.com/embed/${x.video}?start=${x.start}&autoplay=1&rel=0&playsinline=1" title="${x.brand} exhaust video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  }
+
+  function show(n, dir = 'next') {
+    stopAudio();
+    stage.dataset.dir = dir;
+    i = (n + X.length) % X.length;
+    stage.innerHTML = slide(X[i]);
+    stage.scrollTop = 0;
+    [...seg.children].forEach((s, k) => s.classList.toggle('on', k === i));
+    count.textContent = `N°${pad(i + 1)} / ${pad(X.length)}`;
+    history.replaceState(null, '', '#' + X[i].id);
+    // warm up the neighbours' photos so switching feels instant
+    for (const k of [i + 1, i - 1]) { const x = X[(k + X.length) % X.length]; if (x.img) new Image().src = x.img; }
+  }
+
+  SITE.arrowKeys(prevBtn, nextBtn, () => show(i - 1, 'prev'), () => show(i + 1, 'next'));
+
+  stage.addEventListener('click', e => {
+    if (e.target.closest('.poster')) playVideo();
+    const o = e.target.closest('.opt');
+    if (o) {
+      const on = o.getAttribute('aria-pressed') !== 'true';
+      o.setAttribute('aria-pressed', on);
+      stage.querySelector('.price').classList.toggle('alt', on);
+    }
+  });
+
+  // swipe left / right on phones (the page still scrolls up and down)
+  let sx = 0, sy = 0, dx = 0, swiping = null;
+  stage.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; dx = 0; swiping = null; }, { passive: true });
+  stage.addEventListener('touchmove', e => {
+    const t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
+    if (swiping === null && Math.abs(mx) + Math.abs(my) > 8) swiping = Math.abs(mx) > Math.abs(my);
+    if (!swiping) return;
+    dx = mx;
+    const s = stage.querySelector('.slide');
+    s.className = 'slide drag';
+    s.style.translate = `${dx * .6}px 0`;
+    s.style.opacity = 1 - Math.min(Math.abs(dx) / 600, .4);
+  }, { passive: true });
+  stage.addEventListener('touchend', () => {
+    if (!swiping) return;
+    if (dx < -60) return show(i + 1, 'next');
+    if (dx > 60) return show(i - 1, 'prev');
+    const s = stage.querySelector('.slide');
+    s.className = 'slide back'; s.style.translate = '0 0'; s.style.opacity = 1;
+  });
+
+  // start at #id if the link names an exhaust (the price table links here like that)
+  const start = X.findIndex(x => '#' + x.id === location.hash);
+  show(start < 0 ? 0 : start);
+  addEventListener('hashchange', () => { const k = X.findIndex(x => '#' + x.id === location.hash); if (k >= 0 && k !== i) show(k); });
+}
+</script>
+</body>
+</html>

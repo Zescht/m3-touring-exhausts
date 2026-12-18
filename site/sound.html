@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sound test · BMW M3 Touring exhaust shortlist</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  main { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding-top: 28px; }
+  .title { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-bottom: 18px; }
+  .title h1 { font: 800 clamp(36px, 4.4vw, 76px)/.86 Archivo, sans-serif; font-stretch: 125%; letter-spacing: -.03em; }
+  .title p { color: #555; text-align: right; }
+  .title kbd { font: 600 10px/1 Inter, sans-serif; letter-spacing: .06em; border: 1px solid #bbb; border-bottom-width: 2px; padding: 2px 5px; color: #333; }
+
+  /* ---------- the cards: as you rule exhausts out, the rest grow ---------- */
+  .cards { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 14px; min-height: 0; }
+  .card { position: relative; container-type: inline-size; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 14px; border: 1px solid var(--line); background: #fff; min-height: 0; transition: background .3s, color .3s, border-color .3s; }
+  .card[hidden] { display: none; }
+  .hit { position: absolute; inset: 0; z-index: 1; width: 100%; background: none; border: 0; cursor: pointer; }
+  .hit:focus-visible { outline-offset: -3px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .num { color: var(--grey); font-variant-numeric: tabular-nums; }
+  .x { position: relative; z-index: 2; width: 30px; height: 30px; display: grid; place-items: center; background: none; border: 1px solid currentColor; cursor: pointer; color: inherit; opacity: .55; transition: opacity .2s, background .2s, color .2s; }
+  .x svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 1.6; fill: none; }
+  .x[disabled] { visibility: hidden; }
+  /* photo area takes what is left; the picture is fitted inside it and can never spill over */
+  .pic { flex: 1; min-height: 0; position: relative; }
+  .pic img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: block; max-width: 100%; max-height: 100%; }
+  .pic img.photo { height: 100%; width: auto; aspect-ratio: 1; object-fit: cover; }
+  /* every name the same size: the longest one (--bnr, measured in site.js) just fits the card */
+  .cb { font: 800 min(56px, calc(100cqi / var(--bnr, 10) * .98))/.9 Archivo, sans-serif; font-stretch: 125%; letter-spacing: -.03em; white-space: nowrap; }
+
+  /* waveform drawn on a canvas: bars of exactly equal width and spacing at any size */
+  .wave { position: relative; height: 44px; }
+  .wave canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .bot { display: flex; align-items: center; gap: 10px; }
+  .state { width: 12px; height: 12px; display: grid; place-items: center; }
+  .state svg { width: 12px; height: 12px; fill: currentColor; }
+  .time { font-variant-numeric: tabular-nums; color: var(--grey); white-space: nowrap; }
+  .pz { margin-left: auto; font: 700 15px/1 Archivo, sans-serif; font-stretch: 110%; font-variant-numeric: tabular-nums; }
+
+  /* the one that is playing: heavy black frame, red state; the last one played keeps a thin frame */
+  .card.current { border-color: var(--ink); }
+  .card.playing { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .card.playing .num { color: var(--red); }
+  .card.playing .num::after { content: "  ·  Playing"; }
+  .card.playing .state, .card.playing .time { color: var(--ink); }
+
+  /* last one standing */
+  .win { display: none; position: relative; z-index: 2; gap: 8px; }
+  .card.winner .win { display: flex; }
+  .cards.solo .card { grid-column: 2; }     /* last one standing: centred, not stretched */
+  .card.winner .top .num, .card.winner.playing .top .num { color: var(--red); }
+  .card.winner .top .num::after, .card.winner.playing .top .num::after { content: "  ·  Your favourite"; }
+
+  /* ---------- ruled-out tray ---------- */
+  .tray { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 14px; min-height: 48px; }
+  .tray[hidden] { display: none; }
+  .tray .lbl { color: var(--grey); margin-right: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; background: none; border: 1px solid var(--line); cursor: pointer; color: #9a9a9a; font: 800 13px/1 Archivo, sans-serif; font-stretch: 125%; }
+  .chip s { text-decoration-thickness: 1px; }
+  .chip svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 1.6; fill: none; }
+  .reset { margin-left: auto; background: none; border: 0; cursor: pointer; padding: 6px 0; border-bottom: 1px solid currentColor; }
+
+  .status { text-align: center; }
+  .status b { font-variant-numeric: tabular-nums; }
+
+  ::view-transition-group(*) { animation-duration: .6s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .card:not(.playing):hover { border-color: var(--ink); }
+    .x:hover, .x:focus-visible { opacity: 1; background: var(--ink); color: #fff; }
+    .chip:hover { color: var(--ink); border-color: var(--ink); }
+  }
+
+  /* ---------- phone: one column list, no photos (saves data), page scrolls ---------- */
+  @media (max-width: 700px) {
+    main { display: block; overflow-y: auto; padding-top: 18px; scrollbar-width: none; }
+    .title { flex-direction: column; align-items: start; gap: 8px; padding-bottom: 14px; }
+    .title p { text-align: left; font-size: 13px; }
+    .title .keyhint { display: none; }
+    .cards { grid-template-columns: 1fr !important; grid-auto-rows: auto; gap: 8px; }
+    .card { min-height: auto; display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "num cb x" "wave wave wave" "bot bot bot"; column-gap: 12px; row-gap: 8px; padding: 12px 14px; }
+    /* no extra words on a phone: they would push the brand sideways */
+    .card.playing:not(.winner) .num::after { content: none; }
+    .cards.solo .card { grid-column: auto; }
+    .card.winner { grid-template-areas: "num num x" "cb cb cb" "wave wave wave" "bot bot bot" "win win win"; }
+    .win { grid-area: win; }
+    .top { display: contents; }
+    .num { grid-area: num; } .x { grid-area: x; } .cb { grid-area: cb; align-self: center; font-size: min(22px, calc((100cqi - 86px) / var(--bnr, 10))); }
+    .pic { display: none; }
+    .wave { grid-area: wave; height: 36px; }
+    .bot { grid-area: bot; }
+    .win { grid-column: 1 / -1; }
+    .tray { padding-bottom: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="app fit">
+  <header class="top">
+    <nav class="nav lbl" aria-label="Pages"><a href="index.html">Shortlist</a><a href="prices.html">Prices</a><a href="sound.html" aria-current="page">Sound test</a></nav>
+    <span class="lbl model">BMW M3 Touring</span>
+    <span class="lbl meta" id="count"></span>
+  </header>
+  <main>
+    <div class="title">
+      <h1>SOUND TEST</h1>
+      <p>Tap a card to play it, tap the next to switch. ✕ rules one out.<br>
+        <span class="keyhint">Keys: <kbd>←</kbd> <kbd>→</kbd> switch · <kbd>Space</kbd> pause · <kbd>X</kbd> rule out · clips levelled to the same volume</span></p>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="tray" id="tray" hidden></div>
+  </main>
+  <footer class="pager">
+    <button class="tnav prev" aria-label="Play previous exhaust (left arrow key)">
+      <span>PREV</span>
+      <span class="keys" aria-hidden="true"><i class="u"></i><i class="l hot"></i><i class="d"></i><i class="r"></i></span>
+    </button>
+    <div class="status lbl" id="status" aria-live="polite"></div>
+    <button class="tnav next" aria-label="Play next exhaust (right arrow key)">
+      <span class="keys" aria-hidden="true"><i class="u"></i><i class="l"></i><i class="d"></i><i class="r hot"></i></span>
+      <span>NEXT</span>
+    </button>
+  </footer>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/peaks.js"></script>
+<script src="assets/site.js"></script>
+<script>
+{
+  const { pad, fmt, mmss } = SITE;
+  const X = EXHAUSTS;
+  SITE.fitBrand(null);                       // measures the longest name (--bnr) so all card names get one size
+  const cardsEl = document.getElementById('cards'), trayEl = document.getElementById('tray');
+  const statusEl = document.getElementById('status'), countEl = document.getElementById('count');
+  const ICON = {
+    play: '<svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>',
+    pause: '<svg viewBox="0 0 12 12"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>',
+    x: '<svg viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg>',
+    back: '<svg viewBox="0 0 12 12"><path d="M3 4.5h5a2.5 2.5 0 010 5H5M5 2L2.5 4.5 5 7"/></svg>',
+  };
+
+  // ---------- state: which are ruled out (remembered on this device), which one is current ----------
+  const valid = new Set(X.map(x => x.id));
+  const out = new Set(SITE.store.get('g81.sound.out', []).filter(id => valid.has(id)));
+  let cur = null;
+  const len = x => x.clip[1] - x.clip[0];
+  const inList = () => X.filter(x => !out.has(x.id));
+
+  // ---------- cards ----------
+  const pic = x => x.img ? `<img class="${x.imgKind}" src="${x.img}" alt="" loading="lazy">` : '';
+  cardsEl.innerHTML = X.map((x, k) => `
+    <article class="card" data-id="${x.id}" style="view-transition-name: c-${x.id}">
+      <button class="hit" aria-label="Play ${x.brand}" aria-pressed="false"></button>
+      <div class="top"><span class="num lbl">${pad(k + 1)}</span><button class="x" aria-label="Rule out ${x.brand}" title="Rule out">${ICON.x}</button></div>
+      <div class="pic">${pic(x)}</div>
+      <h2 class="cb">${x.brand}</h2>
+      <div class="wave"><canvas aria-hidden="true"></canvas></div>
+      <div class="bot"><span class="state">${ICON.play}</span><span class="time lbl">0:00 / ${mmss(len(x))}</span><span class="pz">${fmt(x.price)}</span></div>
+      <div class="win"><a class="btn solid" href="${x.shop}" target="_blank" rel="noopener">${SITE.roll('Shop ↗')}</a><a class="btn" href="index.html#${x.id}">${SITE.roll('Details')}</a></div>
+    </article>`).join('');
+  const card = id => cardsEl.querySelector(`.card[data-id="${id}"]`);
+  const prog = {};                           // how far each clip has played, 0..1
+  function draw(id) {
+    const c = card(id);
+    SITE.drawWave(c.querySelector('canvas'), id, prog[id] || 0, { rest: c.classList.contains('playing') ? '#b5b5b5' : '#d2d2d2' });
+  }
+  const ro = new ResizeObserver(entries => entries.forEach(e => draw(e.target.closest('.card').dataset.id)));
+  cardsEl.querySelectorAll('canvas').forEach(cv => ro.observe(cv));
+
+  // ---------- audio: one player per clip, loaded on first play; the next one is warmed up ----------
+  const players = new Map();
+  function audioFor(id) {
+    let a = players.get(id);
+    if (!a) {
+      a = new Audio();
+      a.preload = 'none';
+      a.src = `audio/${id}.m4a`;
+      a.addEventListener('play', sync);
+      a.addEventListener('pause', sync);
+      a.addEventListener('ended', () => { a.currentTime = 0; paint(id, 0); sync(); });
+      players.set(id, a);
+    }
+    return a;
+  }
+  function warm(id) { if (!id) return; const a = audioFor(id); if (a.preload !== 'auto') { a.preload = 'auto'; a.load(); } }
+  function stopOthers(id) {
+    for (const [k, a] of players) if (k !== id && (!a.paused || a.currentTime)) { a.pause(); try { a.currentTime = 0; } catch {} paint(k, 0); }
+  }
+  async function play(id, frac) {
+    if (!id) return;
+    stopOthers(id);
+    cur = id;
+    const a = audioFor(id);
+    if (frac != null) {
+      const go = () => { a.currentTime = frac * a.duration; };
+      if (isFinite(a.duration)) go(); else a.addEventListener('loadedmetadata', go, { once: true });
+    }
+    sync();
+    try { await a.play(); } catch { /* the browser wants another tap */ }
+    warm(neighbour(id, 1));
+  }
+  function toggle(id) {
+    if (id === cur && players.get(id) && !players.get(id).paused) players.get(id).pause();
+    else play(id);
+  }
+
+  // progress: waveform fill + time, smooth while something plays
+  function paint(id, t) {
+    const c = card(id), x = SITE.byId[id];
+    prog[id] = Math.min(1, t / len(x));
+    draw(id);
+    c.querySelector('.time').textContent = `${mmss(t)} / ${mmss(len(x))}`;
+  }
+  (function loop() {
+    const a = cur && players.get(cur);
+    if (a && !a.paused) paint(cur, a.currentTime);
+    requestAnimationFrame(loop);
+  })();
+
+  // ---------- neighbours among the ones still in ----------
+  function neighbour(id, step) {
+    const list = inList();
+    if (!list.length) return null;
+    const k = list.findIndex(x => x.id === id);
+    if (k < 0) return step > 0 ? list[0].id : list[list.length - 1].id;
+    return list[(k + step + list.length) % list.length].id;
+  }
+
+  // ---------- rule out / bring back ----------
+  function save() { SITE.store.set('g81.sound.out', [...out]); }
+  function change(fn) {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !calm) document.startViewTransition(() => { fn(); layout(); }).ready.catch(() => {});
+    else { fn(); layout(); }
+  }
+  function ruleOut(id) {
+    if (!id || out.has(id) || inList().length <= 1) return;
+    const a = players.get(id);
+    if (a) { a.pause(); try { a.currentTime = 0; } catch {} paint(id, 0); }
+    if (cur === id) cur = null;
+    change(() => { out.add(id); save(); });
+  }
+  function bringBack(id) { change(() => { out.delete(id); save(); }); }
+  function bringAll() { change(() => { out.clear(); save(); }); }
+
+  function layout() {
+    const n = inList().length;
+    // as many columns as fit (cards at least ~210 px wide), then fewer as exhausts drop out
+    const fit = Math.max(2, Math.min(4, Math.floor((cardsEl.clientWidth + 14) / 224)));
+    const solo = n === 1 && fit >= 3;        // last one standing sits centred in the middle column
+    const cols = solo ? 3 : Math.min(fit, n >= 7 ? 4 : n >= 5 ? 3 : n === 4 ? 2 : n);
+    cardsEl.style.setProperty('--cols', cols);
+    cardsEl.classList.toggle('solo', solo);
+    for (const x of X) card(x.id).hidden = out.has(x.id);
+    const gone = X.filter(x => out.has(x.id));
+    trayEl.hidden = !gone.length;
+    trayEl.innerHTML = gone.length ? `<span class="lbl">Ruled out</span>` +
+      gone.map(x => `<button class="chip" data-id="${x.id}" style="view-transition-name: c-${x.id}" title="Bring back"><s>${x.brand}</s>${ICON.back}</button>`).join('') +
+      `<button class="reset lbl">Bring all back</button>` : '';
+    sync();
+  }
+
+  function sync() {
+    const n = inList().length;
+    for (const x of X) {
+      const c = card(x.id), a = players.get(x.id), on = !!a && !a.paused;
+      c.classList.toggle('current', x.id === cur);
+      if (c.classList.contains('playing') !== on) { c.classList.toggle('playing', on); draw(x.id); }
+      c.classList.toggle('winner', n === 1 && !out.has(x.id));
+      c.querySelector('.state').innerHTML = on ? ICON.pause : ICON.play;
+      c.querySelector('.hit').setAttribute('aria-pressed', on);
+      c.querySelector('.hit').setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${x.brand}`);
+      c.querySelector('.x').disabled = n <= 1;
+    }
+    countEl.textContent = `${pad(n)} / ${pad(X.length)} in`;
+    statusEl.innerHTML = n === 1 ? 'One left: <b>' + inList()[0].brand + '</b>' : `<b>${n}</b> of ${X.length} still in`;
+  }
+
+  // ---------- input ----------
+  cardsEl.addEventListener('click', e => {
+    const c = e.target.closest('.card');
+    if (!c) return;
+    const id = c.dataset.id;
+    if (e.target.closest('.x')) return ruleOut(id);
+    if (e.target.closest('.win')) return;
+    // tapping on the waveform jumps to that point
+    const w = c.querySelector('.wave').getBoundingClientRect();
+    if (e.clientY >= w.top - 6 && e.clientY <= w.bottom + 6 && e.clientX >= w.left && e.clientX <= w.right) {
+      return play(id, (e.clientX - w.left) / w.width);
+    }
+    toggle(id);
+  });
+  trayEl.addEventListener('click', e => {
+    if (e.target.closest('.reset')) return bringAll();
+    const chip = e.target.closest('.chip');
+    if (chip) bringBack(chip.dataset.id);
+  });
+
+  const prevBtn = document.querySelector('.tnav.prev'), nextBtn = document.querySelector('.tnav.next');
+  SITE.arrowKeys(prevBtn, nextBtn, () => play(neighbour(cur, -1)), () => play(neighbour(cur, 1)));
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const onButton = e.target.closest && e.target.closest('button, a');
+    if (e.key === ' ' && !onButton) { e.preventDefault(); toggle(cur || neighbour(null, 1)); }
+    if (/^(x|Delete|Backspace)$/i.test(e.key) && cur && inList().length > 1) {
+      // rule out the current one and go straight on to the next (it plays if the ruled-out one was playing)
+      e.preventDefault();
+      const was = cur, next = neighbour(cur, 1), wasPlaying = players.get(was) && !players.get(was).paused;
+      ruleOut(was);
+      if (wasPlaying) play(next); else { cur = next; sync(); }
+    }
+    if (/^[1-9]$/.test(e.key)) { const x = inList()[+e.key - 1]; if (x) play(x.id); }
+  });
+
+  addEventListener('resize', () => { clearTimeout(layout.t); layout.t = setTimeout(layout, 150); });
+  layout();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Kept on this PC only, never uploaded
+/audio-src/
+/audio/
+/docs/
+/.superpowers/
+/all_exhaust.md
+__pycache__/
+*.pyc
